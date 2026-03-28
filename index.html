@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon</title>
+    <style>
+        body {
+            text-align: center;
+            padding: 20px;
+            background: #ce9bea;
+        }
+        #search-box {
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgb(246, 240, 240);
+            display: inline-block;
+            border-radius: 12px;
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pokédex</h1>
+    <div id="search-box">
+        <input type="text" id="pokemonName" placeholder="Enter the pokemon name!">
+        <button onclick="searchPokemon()">Search</button>
+    </div>
+    <div id="result"></div>
+    <script>
+        async function searchPokemon() {
+            const name = document.getElementById("pokemonName").value.toLowerCase();
+            const resultBox = document.getElementById("result");
+            if (!name) {
+                window.alert('Please enter the pokemon name!');
+                return;
+            };
+            const url = `https://pokeapi.co/api/v2/pokemon/${name}`;
+            resultBox.innerHTML = "Reading...";
+            try {
+                const result = await fetch(url);
+                if (!result.ok) {
+                    resultBox.innerHTML = "Pokemon Not Found!";
+                    return;
+                }
+                const data = await result.json();
+                const img = data.sprites.front_default;
+                const attack = data.stats[1].base_stat;
+                const defense = data.stats[2].base_stat;
+                const speed = data.stats[5].base_stat;
+                resultBox.innerHTML = `
+                    <h2>${data.name.toUpperCase()}</h2>
+                    <img src="${img}" alt="${data.name}">
+                    <p>Attack: ${attack}</p>
+                    <p>Defense: ${defense}</p>
+                    <p>Speed: ${speed}</p>`;
+            } catch (error) {
+                resultBox.innerHTML = "Error!";
+            }
+        };
+    </script>
+</body>
+</html>
